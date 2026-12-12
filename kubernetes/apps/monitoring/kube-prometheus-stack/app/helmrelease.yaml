@@ -112,3 +112,5 @@ spec:
       enabled: true
     kubeStateMetrics:
       enabled: true
+    kubeProxy:
+      enabled: false
