@@ -18,7 +18,8 @@ spec:
       valuesKey: DISCORD_WEBHOOK_URL
       targetPath: config.alerting.discord.webhook-url
   values:
-    # gatus-sidecar writes endpoints for every HTTPRoute into a shared emptyDir.
+    # gatus-sidecar writes endpoints for every HTTPRoute into a shared emptyDir
+    # (not /gatus: that path is the gatus binary inside the image).
     # Gatus loads every *.yaml in GATUS_CONFIG_PATH, so the chart's config.yaml
     # is mounted into the same directory next to the generated file.
     serviceAccount:
@@ -26,14 +27,14 @@ spec:
       name: gatus
       autoMount: true
     env:
-      GATUS_CONFIG_PATH: /gatus
+      GATUS_CONFIG_PATH: /gatus-config
     extraVolumeMounts:
       - name: gatus-generated # no source -> emptyDir
-        mountPath: /gatus
+        mountPath: /gatus-config
         readOnly: false
       - name: gatus-config-file
         existingConfigMap: gatus
-        mountPath: /gatus/config.yaml
+        mountPath: /gatus-config/config.yaml
         subPath: config.yaml
         readOnly: true
     sidecarContainers:
@@ -42,10 +43,10 @@ spec:
         args:
           - --auto-httproute
           - --default-interval=2m
-          - --output=/gatus/gatus-sidecar.yaml
+          - --output=/gatus-config/gatus-sidecar.yaml
         volumeMounts:
           - name: gatus-generated
-            mountPath: /gatus
+            mountPath: /gatus-config
         resources:
           requests:
             cpu: 5m
