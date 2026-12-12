@@ -1,0 +1,85 @@
+---
+# Exposes selected Prometheus queries as badges for the README.
+#   https://kromgo.${SECRET_DOMAIN}/badges/<id>                 -> SVG
+#   https://kromgo.${SECRET_DOMAIN}/badges/<id>?format=shields  -> shields.io endpoint JSON
+# https://github.com/home-operations/kromgo
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kromgo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: kromgo
+  interval: 1h
+  values:
+    config:
+      prometheus: http://prometheus-operated.monitoring.svc.cluster.local:9090
+      gallery:
+        enabled: false # only expose the badges below, not an index page
+      badges:
+        - id: talos_version
+          title: Talos
+          query: node_os_info{name="Talos"}
+          valueExpr: labels[?"version_id"].orValue("unknown")
+          colorExpr: '"orange"'
+        - id: kubernetes_version
+          title: Kubernetes
+          query: kubernetes_build_info{job="apiserver"}
+          valueExpr: labels[?"git_version"].orValue("unknown")
+          colorExpr: '"blue"'
+        - id: flux_version
+          title: Flux
+          query: flux_instance_info{name="flux"}
+          # revision looks like "v2.10.0@sha256:..."
+          valueExpr: labels[?"revision"].orValue("unknown").split("@")[0]
+          colorExpr: '"5468ff"'
+        - id: cluster_age_days
+          title: Age
+          query: time() - min(kube_node_created)
+          valueExpr: humanizeDurationDays(result)
+        - id: cluster_uptime_days
+          title: Uptime
+          query: time() - max(node_boot_time_seconds)
+          valueExpr: humanizeDurationDays(result)
+        - id: cluster_node_count
+          title: Nodes
+          query: count(kube_node_status_condition{condition="Ready", status="true"} == 1)
+          valueExpr: humanizeFloat(result)
+        - id: cluster_pod_count
+          title: Pods
+          query: count(kube_pod_status_phase{phase="Running"} == 1)
+          valueExpr: humanizeFloat(result)
+        - id: cluster_cpu_usage
+          title: CPU
+          query: round(100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))), 0.1)
+          valueExpr: humanizeFloat(result) + "%"
+          colorExpr: colorScale(result, [35.0, 75.0], ["green", "orange", "red"])
+        - id: cluster_memory_usage
+          title: Memory
+          query: round(100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)), 0.1)
+          valueExpr: humanizeFloat(result) + "%"
+          colorExpr: colorScale(result, [60.0, 85.0], ["green", "orange", "red"])
+        - id: cluster_alert_count
+          title: Alerts
+          # Watchdog always fires by design
+          query: count(ALERTS{alertstate="firing", alertname!="Watchdog"}) or vector(0)
+          valueExpr: humanizeFloat(result)
+          colorExpr: 'result == 0.0 ? "green" : "red"'
+    httpRoute:
+      enabled: true
+      annotations:
+        # gallery is off, so "/" is a 404; check the health endpoint instead
+        gatus.home-operations.com/endpoint: |
+          path: /healthz
+      parentRefs:
+        - name: envoy-external
+          namespace: network
+          sectionName: https
+      hostnames: ["kromgo.${SECRET_DOMAIN}"]
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+      limits:
+        memory: 64Mi

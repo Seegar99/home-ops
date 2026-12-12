@@ -6,10 +6,18 @@
 
 _... managed with Flux, running on Talos Linux, deployed on a single Beelink mini-PC_ ⚡
 
-[![Talos](https://img.shields.io/badge/Talos-v1.11.3-orange?style=for-the-badge&logo=talos)](https://www.talos.dev/)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.34.1-blue?style=for-the-badge&logo=kubernetes&logoColor=white)](https://kubernetes.io/)
-[![Flux](https://img.shields.io/badge/Flux-v2.8.3-5468ff?style=for-the-badge&logo=flux&logoColor=white)](https://fluxcd.io/)
+[![Talos](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Ftalos_version%3Fformat%3Dshields&style=for-the-badge&logo=talos)](https://www.talos.dev/)
+[![Kubernetes](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fkubernetes_version%3Fformat%3Dshields&style=for-the-badge&logo=kubernetes&logoColor=white)](https://kubernetes.io/)
+[![Flux](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fflux_version%3Fformat%3Dshields&style=for-the-badge&logo=flux&logoColor=white)](https://fluxcd.io/)
 [![Status Page](https://img.shields.io/badge/Status_Page-online-green?style=for-the-badge)](https://status.colinpobrien.com)
+
+[![Age](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_age_days%3Fformat%3Dshields&style=flat-square)](https://github.com/Seegar99/home-ops)
+[![Uptime](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_uptime_days%3Fformat%3Dshields&style=flat-square)](https://github.com/Seegar99/home-ops)
+[![Nodes](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_node_count%3Fformat%3Dshields&style=flat-square)](https://github.com/Seegar99/home-ops)
+[![Pods](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_pod_count%3Fformat%3Dshields&style=flat-square)](https://github.com/Seegar99/home-ops)
+[![CPU](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_cpu_usage%3Fformat%3Dshields&style=flat-square)](https://github.com/Seegar99/home-ops)
+[![Memory](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_memory_usage%3Fformat%3Dshields&style=flat-square)](https://github.com/Seegar99/home-ops)
+[![Alerts](https://img.shields.io/endpoint?url=https%3A%2F%2Fkromgo.colinpobrien.com%2Fbadges%2Fcluster_alert_count%3Fformat%3Dshields&style=flat-square)](https://status.colinpobrien.com)
 
 </div>
 
@@ -46,7 +54,7 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 | **RAM** | 24GB LPDDR5 |
 | **Storage** | 500GB NVMe SSD |
 | **Network** | Dual Gigabit LAN, WiFi 6 |
-| **OS** | Talos Linux v1.11.3 |
+| **OS** | Talos Linux (see badge above) |
 | **Role** | Single-node (control plane + worker) |
 
 ## ⚙️ Cluster Components
