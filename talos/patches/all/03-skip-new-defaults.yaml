@@ -1,0 +1,19 @@
+# New Talos 1.14 defaults that an upgraded (pre-1.14) cluster never had.
+# Removed to keep node behaviour identical after the move to topf.
+---
+# Enforces PodSecurity "baseline" cluster-wide, which rejects the hostPath /
+# hostNetwork pods we run (jellyfin, alloy, node-exporter). PSA labels are set
+# per-namespace instead, if needed.
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+$patch: delete

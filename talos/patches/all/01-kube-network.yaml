@@ -1,0 +1,21 @@
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets:
+  - 10.42.0.0/16
+serviceSubnets:
+  - 10.43.0.0/16
+---
+# Cilium is the CNI (bootstrap/helmfile.d) and replaces kube-proxy
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+# CoreDNS is deployed via Flux (kubernetes/apps/kube-system/coredns)
+apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: false

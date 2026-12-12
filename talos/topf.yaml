@@ -1,0 +1,23 @@
+---
+# Talos cluster configuration, managed with topf (https://github.com/postfinance/topf)
+#   mise run talos:apply [--dry-run]  -> diff and apply config to the node
+#   mise run talos:render             -> render machine config to talos/output/ (gitignored)
+clusterName: kubernetes
+clusterEndpoint: https://192.168.1.230:6443
+
+# renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+talosVersion: v1.14.6
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.37.2
+
+# i915 + intel-ucode (https://factory.talos.dev)
+schematicId: 4b3cd373a192c8469e859b7a0cfbed3ecc3577c4a2d346a37b0aeff9cd17cdb0
+
+patchesDir: ./patches
+# SOPS-encrypted secrets bundle (same format as `talosctl gen secrets`)
+secretsPath: ./talsecret.sops.yaml
+
+nodes:
+  - host: beelink
+    ip: 192.168.1.136
+    role: control-plane

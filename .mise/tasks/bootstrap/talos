@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-#MISE description="Bootstrap the Talos cluster"
+#MISE description="Bootstrap the Talos cluster (node must be booted into maintenance mode)"
 #MISE dir="{{config_root}}/talos"
 set -euo pipefail
 
-for f in ../.sops.yaml "$SOPS_AGE_KEY_FILE" talconfig.yaml; do
+for f in ../.sops.yaml "$SOPS_AGE_KEY_FILE" topf.yaml; do
   test -f "$f" || { echo "Missing required file: $f" >&2; exit 1; }
 done
 
-[ -f talsecret.sops.yaml ] || talhelper gensecret | sops --filename-override talos/talsecret.sops.yaml --encrypt /dev/stdin > talsecret.sops.yaml
-talhelper genconfig
-talhelper gencommand apply --extra-flags="--insecure" | bash
-until talhelper gencommand bootstrap | bash; do sleep 10; done
-until talhelper gencommand kubeconfig --extra-flags="${MISE_PROJECT_ROOT} --force" | bash; do sleep 10; done
+# Generates (and SOPS-encrypts) the secrets bundle only if it does not exist yet
+topf secrets >/dev/null
+mkdir -p "$(dirname "$TALOSCONFIG")"
+topf talosconfig > "$TALOSCONFIG"
+topf apply --auto-bootstrap
+NODE=$(yq '[.nodes[] | select(.role == "control-plane")][0].ip' topf.yaml)
+until talosctl kubeconfig --nodes "$NODE" "$MISE_PROJECT_ROOT" --force; do sleep 10; done

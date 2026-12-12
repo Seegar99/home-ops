@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-#MISE description="Upgrade Kubernetes"
+#MISE description="Upgrade Kubernetes to kubernetesVersion from topf.yaml"
 #MISE dir="{{config_root}}/talos"
+#USAGE flag "--dry-run" help="Only show what would be upgraded"
 set -euo pipefail
 
-test -f "$TALOSCONFIG" || { echo "TALOSCONFIG not found: $TALOSCONFIG" >&2; exit 1; }
-KUBERNETES_VERSION=$(yq '.kubernetesVersion' talenv.yaml)
-talhelper gencommand upgrade-k8s --extra-flags "--to '${KUBERNETES_VERSION}'" | bash
+# topf does not do Kubernetes upgrades; talosctl handles it
+test -f "$TALOSCONFIG" || { echo "TALOSCONFIG not found: $TALOSCONFIG (run: topf talosconfig > \$TALOSCONFIG)" >&2; exit 1; }
+VERSION=$(yq '.kubernetesVersion' topf.yaml)
+NODE=$(yq '[.nodes[] | select(.role == "control-plane")][0].ip' topf.yaml)
+args=(--nodes "$NODE" --to "$VERSION")
+[[ "${usage_dry_run:-false}" == "true" ]] && args+=(--dry-run)
+talosctl upgrade-k8s "${args[@]}"

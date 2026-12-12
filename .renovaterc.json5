@@ -157,7 +157,7 @@
       description: "Remind that merging does not upgrade the node",
       matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/kubelet"],
       prBodyNotes: [
-        "⚠️ Merging only changes `talos/talenv.yaml`. Afterwards run `mise run talos:upgrade-node 192.168.1.136` (Talos) or `mise run talos:upgrade-k8s` (Kubernetes), one minor version at a time.",
+        "⚠️ Merging only changes `talos/topf.yaml`. Afterwards run `mise run talos:upgrade-node` (Talos) or `mise run talos:upgrade-k8s` (Kubernetes), one minor version at a time.",
       ],
     },
     {
