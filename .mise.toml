@@ -6,7 +6,6 @@ TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 
 [tools]
 "python" = "3.15.3"
-"aqua:budimanjojo/talhelper" = "3.1.17"
 "aqua:cilium/cilium-cli" = "0.20.2"
 "aqua:cli/cli" = "2.104.0"
 "aqua:cloudflare/cloudflared" = "2026.10.3"
@@ -22,3 +21,4 @@ TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 "aqua:siderolabs/talos" = "1.14.7"
 "aqua:yannh/kubeconform" = "0.8.0"
 "aqua:derailed/k9s" = "latest"
+"github:postfinance/topf" = "0.6.2"

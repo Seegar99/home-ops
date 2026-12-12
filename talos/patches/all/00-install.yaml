@@ -1,0 +1,7 @@
+# Installer image is derived by topf from talosVersion + schematicId in topf.yaml
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/nvme0n1"
+  wipe: false

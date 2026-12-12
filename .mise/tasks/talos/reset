@@ -2,9 +2,8 @@
 #MISE description="Reset nodes back to maintenance mode (DESTROYS THE CLUSTER)"
 #MISE dir="{{config_root}}/talos"
 #MISE confirm="This will destroy your cluster and reset the nodes back to maintenance mode... continue?"
-#USAGE flag "--keep-data" help="Reboot into maintenance mode without wiping the STATE and EPHEMERAL partitions"
+#USAGE flag "--full" help="Wipe the entire install disk instead of only the STATE and EPHEMERAL partitions"
 set -euo pipefail
 
-WIPE="--system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL"
-[[ "${usage_keep_data:-false}" == "true" ]] && WIPE=""
-talhelper gencommand reset --extra-flags="--reboot ${WIPE} --graceful=false --wait=false" | bash
+# Single node: there is no etcd member to hand over to, so skip the graceful leave
+topf --confirm=false reset --graceful=false --full="${usage_full:-false}"

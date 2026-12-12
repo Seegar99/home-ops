@@ -1,0 +1,14 @@
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: e8:ff:1e:d8:0a:23
+        dhcp: false
+        addresses:
+          - 192.168.1.136/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 192.168.1.1
+        mtu: 1500
+        vip:
+          ip: 192.168.1.230

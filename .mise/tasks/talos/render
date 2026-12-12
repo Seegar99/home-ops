@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Render Talos machine config to talos/output/ (contains secrets, gitignored)"
+#MISE dir="{{config_root}}/talos"
+set -euo pipefail
+
+topf render --output ./output

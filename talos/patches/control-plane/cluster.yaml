@@ -1,0 +1,11 @@
+# etcd and machine.certSANs have no new-format equivalent; they stay in v1alpha1
+machine:
+  certSANs:
+    - 127.0.0.1
+    - 192.168.1.230
+cluster:
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+    advertisedSubnets:
+      - 192.168.1.0/24

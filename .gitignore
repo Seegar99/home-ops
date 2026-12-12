@@ -25,3 +25,6 @@ Thumbs.db
 /CONTINGENCY.md
 .obsidian.md/
 .obsidian/
+
+# topf render output (contains secrets)
+/talos/output/

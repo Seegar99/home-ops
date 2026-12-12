@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Show the Talos config diff against the node and apply it"
+#MISE dir="{{config_root}}/talos"
+#USAGE flag "--dry-run" help="Only show the diff (exit code 2 if there are changes)"
+#USAGE flag "--mode <mode>" default="auto" help="Apply mode: auto, no-reboot, reboot, staged, try"
+set -euo pipefail
+
+args=(--mode "${usage_mode}")
+[[ "${usage_dry_run:-false}" == "true" ]] && args+=(--dry-run)
+topf apply "${args[@]}"
