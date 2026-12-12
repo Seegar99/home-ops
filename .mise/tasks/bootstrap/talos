@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Bootstrap the Talos cluster"
+#MISE dir="{{config_root}}/talos"
+set -euo pipefail
+
+for f in ../.sops.yaml "$SOPS_AGE_KEY_FILE" talconfig.yaml; do
+  test -f "$f" || { echo "Missing required file: $f" >&2; exit 1; }
+done
+
+[ -f talsecret.sops.yaml ] || talhelper gensecret | sops --filename-override talos/talsecret.sops.yaml --encrypt /dev/stdin > talsecret.sops.yaml
+talhelper genconfig
+talhelper gencommand apply --extra-flags="--insecure" | bash
+until talhelper gencommand bootstrap | bash; do sleep 10; done
+until talhelper gencommand kubeconfig --extra-flags="${MISE_PROJECT_ROOT} --force" | bash; do sleep 10; done

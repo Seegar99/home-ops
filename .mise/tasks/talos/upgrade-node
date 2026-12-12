@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade Talos on a single node"
+#MISE dir="{{config_root}}/talos"
+#USAGE arg "<ip>" help="IP address of the node"
+set -euo pipefail
+
+test -f "$TALOSCONFIG" || { echo "TALOSCONFIG not found: $TALOSCONFIG" >&2; exit 1; }
+talosctl --nodes "$usage_ip" get machineconfig >/dev/null
+
+TALOS_IMAGE=$(yq ".nodes[] | select(.ipAddress == \"$usage_ip\") | .talosImageURL" talconfig.yaml)
+TALOS_VERSION=$(yq '.talosVersion' talenv.yaml)
+if [[ -z "$TALOS_IMAGE" || "$TALOS_IMAGE" == "null" ]]; then
+  echo "No node with ipAddress $usage_ip in talconfig.yaml" >&2
+  exit 1
+fi
+
+talhelper gencommand upgrade --node "$usage_ip" \
+  --extra-flags "--image='${TALOS_IMAGE}:${TALOS_VERSION}' --timeout=10m" | bash

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Generate Talos configuration"
+#MISE dir="{{config_root}}/talos"
+set -euo pipefail
+
+for f in talconfig.yaml ../.sops.yaml "$SOPS_AGE_KEY_FILE"; do
+  test -f "$f" || { echo "Missing required file: $f" >&2; exit 1; }
+done
+talhelper genconfig
