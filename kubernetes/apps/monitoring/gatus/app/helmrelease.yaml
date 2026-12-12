@@ -18,6 +18,40 @@ spec:
       valuesKey: DISCORD_WEBHOOK_URL
       targetPath: config.alerting.discord.webhook-url
   values:
+    # gatus-sidecar writes endpoints for every HTTPRoute into a shared emptyDir.
+    # Gatus loads every *.yaml in GATUS_CONFIG_PATH, so the chart's config.yaml
+    # is mounted into the same directory next to the generated file.
+    serviceAccount:
+      create: true
+      name: gatus
+      autoMount: true
+    env:
+      GATUS_CONFIG_PATH: /gatus
+    extraVolumeMounts:
+      - name: gatus-generated # no source -> emptyDir
+        mountPath: /gatus
+        readOnly: false
+      - name: gatus-config-file
+        existingConfigMap: gatus
+        mountPath: /gatus/config.yaml
+        subPath: config.yaml
+        readOnly: true
+    sidecarContainers:
+      gatus-sidecar:
+        image: ghcr.io/home-operations/gatus-sidecar:0.6.2
+        args:
+          - --auto-httproute
+          - --default-interval=2m
+          - --output=/gatus/gatus-sidecar.yaml
+        volumeMounts:
+          - name: gatus-generated
+            mountPath: /gatus
+        resources:
+          requests:
+            cpu: 5m
+            memory: 32Mi
+          limits:
+            memory: 64Mi
     persistence:
       enabled: true
       size: 1Gi
@@ -55,38 +89,6 @@ spec:
             failure-threshold: 3
             success-threshold: 2
       endpoints:
-        - name: Jellyfin
-          group: External
-          url: https://jellyfin.colinpobrien.com
-          interval: 2m
-          conditions:
-            - "[STATUS] == 200"
-            - "[RESPONSE_TIME] < 5000"
-          alerts:
-            - type: discord
-              description: "Jellyfin is down"
-              send-on-resolved: true
-        - name: Echo
-          group: External
-          url: https://echo.colinpobrien.com
-          interval: 2m
-          conditions:
-            - "[STATUS] == 200"
-            - "[RESPONSE_TIME] < 5000"
-          alerts:
-            - type: discord
-              description: "Echo is down"
-              send-on-resolved: true
-        - name: Flux Webhook
-          group: External
-          url: https://flux-webhook.colinpobrien.com/hook/
-          interval: 5m
-          conditions:
-            - "[CONNECTED] == true"
-          alerts:
-            - type: discord
-              description: "Flux webhook endpoint is unreachable"
-              send-on-resolved: true
         - name: Prometheus
           group: Internal
           url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090/-/healthy
