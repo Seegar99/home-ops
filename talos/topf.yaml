@@ -8,7 +8,7 @@ clusterEndpoint: https://192.168.1.230:6443
 # renovate: datasource=docker depName=ghcr.io/siderolabs/installer
 talosVersion: v1.14.6
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: v1.37.2
+kubernetesVersion: v1.37.4
 
 # i915 + intel-ucode (https://factory.talos.dev)
 schematicId: 4b3cd373a192c8469e859b7a0cfbed3ecc3577c4a2d346a37b0aeff9cd17cdb0
