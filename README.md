@@ -27,23 +27,24 @@ _... managed with Flux, running on Talos Linux, deployed on a single Beelink min
 
 This repository defines the entire state of my single-node Kubernetes cluster using a GitOps approach. Every application, secret, and piece of infrastructure is declared in code and automatically reconciled by [Flux](https://fluxcd.io/).
 
-The cluster runs on a **Beelink EQi12** mini-PC (Intel i5-1235U, 24GB RAM, 500GB NVMe) with [Talos Linux](https://www.talos.dev/) as the OS. Based on the [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template).
+The cluster runs on a **Beelink EQi12** mini-PC (Intel i5-1235U, 24GB RAM, 2TB NVMe) with [Talos Linux](https://www.talos.dev/) as the OS. Based on the [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template).
 
 ## 🏗️ Architecture
 
 ```
-Internet
-    │
-    ▼
-Cloudflare Tunnel ──► Envoy Gateway ──► Apps
-    │                   │
-    ▼                   ├── grafana.colinpobrien.com   ──► Grafana
- external-dns           ├── jellyfin.colinpobrien.com  ──► Jellyfin
- (auto DNS)             ├── status.colinpobrien.com    ──► Gatus
-                        └── echo.colinpobrien.com      ──► Echo
+Internet ──► Cloudflare Tunnel ──► envoy-external (.232)
+                                     ├── photos.colinpobrien.com        ──► Immich
+                                     ├── status.colinpobrien.com        ──► Gatus
+                                     ├── kromgo.colinpobrien.com        ──► kromgo (README badges)
+                                     ├── flux-webhook.colinpobrien.com  ──► Flux GitHub receiver
+                                     └── echo.colinpobrien.com          ──► Echo
+
+LAN / WireGuard VPN ──► UniFi DNS ──► envoy-internal (.231)
+                                     ├── jellyfin.colinpobrien.com      ──► Jellyfin
+                                     └── photos.colinpobrien.com        ──► Immich
 ```
 
-All external traffic flows through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) — no ports are opened on the home network. [Envoy Gateway](https://gateway.envoyproxy.io/) handles ingress routing via the Kubernetes Gateway API.
+All external traffic flows through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) — no ports are opened on the home network. [Envoy Gateway](https://gateway.envoyproxy.io/) handles routing via the Kubernetes Gateway API. Public DNS records are created in Cloudflare by external-dns; local records for internal routes are created on the UniFi gateway by a second external-dns instance. Jellyfin is LAN/VPN-only, and Grafana is reached with `kubectl port-forward`.
 
 ## 🖥️ Hardware
 
@@ -52,7 +53,7 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 | **Device** | Beelink EQi12 |
 | **CPU** | Intel Core i5-1235U (10C/12T, up to 4.4GHz) |
 | **RAM** | 24GB LPDDR5 |
-| **Storage** | 500GB NVMe SSD |
+| **Storage** | 2TB NVMe SSD (Crucial P310) |
 | **Network** | Dual Gigabit LAN, WiFi 6 |
 | **OS** | Talos Linux (see badge above) |
 | **Role** | Single-node (control plane + worker) |
@@ -76,6 +77,7 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 | [Envoy Gateway](https://gateway.envoyproxy.io/) | Gateway API ingress controller |
 | [Cloudflare Tunnel](https://github.com/cloudflare/cloudflared) | Zero-trust external access |
 | [external-dns](https://github.com/kubernetes-sigs/external-dns) | Automated Cloudflare DNS records |
+| [external-dns UniFi webhook](https://github.com/home-operations/external-dns-unifi-webhook) | Local DNS records on the UniFi gateway for internal routes |
 | [k8s-gateway](https://github.com/ori-edge/k8s_gateway) | Internal split-horizon DNS |
 | [cert-manager](https://cert-manager.io/) | TLS certificates via Let's Encrypt |
 
@@ -83,23 +85,24 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 
 | Component | Description |
 |---|---|
-| [Prometheus](https://prometheus.io/) + [Grafana](https://grafana.com/) | Metrics, dashboards, and alerting ([grafana.colinpobrien.com](https://grafana.colinpobrien.com)) |
+| [Prometheus](https://prometheus.io/) + [Grafana](https://grafana.com/) | Metrics, dashboards, and alerting |
 | [Loki](https://grafana.com/oss/loki/) | Log aggregation |
 | [Alloy](https://grafana.com/oss/alloy/) | Telemetry collection |
-| [Gatus](https://gatus.io/) | Endpoint health monitoring + Discord alerts ([status.colinpobrien.com](https://status.colinpobrien.com)) |
+| [Gatus](https://gatus.io/) | Endpoint health monitoring + Discord alerts ([status.colinpobrien.com](https://status.colinpobrien.com)); checks are generated from HTTPRoutes by [gatus-sidecar](https://github.com/home-operations/gatus-sidecar) |
+| [kromgo](https://github.com/home-operations/kromgo) | Prometheus-backed status badges for this README |
 | [Trivy Operator](https://aquasecurity.github.io/trivy-operator/) | Container image vulnerability scanning |
 
 ### 📺 Applications
 
 | App | Description |
 |---|---|
-| [Jellyfin](https://jellyfin.org/) | Media server ([jellyfin.colinpobrien.com](https://jellyfin.colinpobrien.com)) 🎬 |
+| [Immich](https://immich.app/) | Photo and video backup ([photos.colinpobrien.com](https://photos.colinpobrien.com)) 📷 |
+| [Jellyfin](https://jellyfin.org/) | Media server, LAN/VPN only 🎬 |
 
 ### 🔧 System
 
 | Component | Description |
 |---|---|
-| [Spegel](https://github.com/spegel-org/spegel) | Cluster-local OCI image mirror |
 | [Reloader](https://github.com/stakater/Reloader) | Auto-restart on config/secret changes |
 | [local-path-provisioner](https://github.com/rancher/local-path-provisioner) | NVMe-backed PersistentVolumes |
 | [metrics-server](https://github.com/kubernetes-sigs/metrics-server) | Resource metrics for HPA and kubectl top |
@@ -108,17 +111,19 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 
 ```
 kubernetes/
-├── apps/                   # Application manifests
+├── apps/                   # Application manifests, one folder per namespace
 │   ├── cert-manager/       #   TLS certificate management
-│   ├── default/            #   User-facing apps (echo, jellyfin, gatus)
+│   ├── default/            #   echo
 │   ├── flux-system/        #   Flux operator and instance
 │   ├── kube-system/        #   Core services (cilium, coredns, storage)
-│   ├── monitoring/         #   Observability stack
+│   ├── media/              #   Immich and Jellyfin
+│   ├── monitoring/         #   Observability stack, Gatus, kromgo
 │   └── network/            #   Ingress and DNS
-├── bootstrap/              # Initial cluster bootstrap manifests
 ├── components/             # Reusable Kustomize components (SOPS)
 └── flux/                   # Flux system configuration
-talos/                      # Talos machine config and patches
+bootstrap/                  # Helmfile used to bootstrap the cluster
+talos/                      # Talos config (topf.yaml) and machine config patches
+.mise/tasks/                # mise tasks (mise run talos:apply, reconcile, …)
 ```
 
 ## 🔌 Networking
@@ -150,13 +155,14 @@ talos/                      # Talos machine config and patches
 | [SOPS Validate](https://github.com/Seegar99/home-ops/actions/workflows/sops-validate.yaml) | Ensures secrets are properly encrypted |
 | [Kubeconform](https://github.com/Seegar99/home-ops/actions/workflows/kubeconform.yaml) | Kubernetes manifest schema validation |
 | [Renovate Config](https://github.com/Seegar99/home-ops/actions/workflows/renovate-validate.yaml) | Renovate configuration validation |
-| [Release](https://github.com/Seegar99/home-ops/actions/workflows/release.yaml) | Monthly calendar-versioned releases |
+| [Labeler](https://github.com/Seegar99/home-ops/actions/workflows/labeler.yaml) | Labels PRs by the areas of the repo they touch |
 
 ## 🛠️ Tooling
 
 | Tool | Purpose |
 |---|---|
-| [mise](https://mise.jdx.dev/) | Dev environment and CLI tool management |
+| [mise](https://mise.jdx.dev/) | Dev environment, CLI tool management and tasks |
+| [topf](https://github.com/postfinance/topf) | Renders and applies the Talos machine config |
 | [Renovate](https://www.mend.io/renovate) | Automated dependency updates (GitHub App) |
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | AI-assisted cluster building and maintenance |
 
