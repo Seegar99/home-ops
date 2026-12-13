@@ -6,7 +6,9 @@ metadata:
 spec:
   allowFirstLastIPs: "No"
   blocks:
-    - cidr: "192.168.1.0/24"
+    # Keep clear of DHCP (.6-.199), the gateway (.1), the NAS (.196) and the Talos API VIP (.230)
+    - start: "192.168.1.231"
+      stop: "192.168.1.239"
 ---
 apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy
