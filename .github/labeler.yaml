@@ -18,6 +18,7 @@ area/kubernetes:
 area/mise:
   - changed-files:
       - any-glob-to-any-file:
+          - .mise/**/*
           - .mise.toml
 area/renovate:
   - changed-files:
@@ -32,8 +33,3 @@ area/talos:
   - changed-files:
       - any-glob-to-any-file:
           - talos/**/*
-area/mise:
-  - changed-files:
-      - any-glob-to-any-file:
-          - .mise/**/*
-          - .mise.toml
