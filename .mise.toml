@@ -1,11 +1,9 @@
 [env]
-_.python.venv = { path = "{{config_root}}/.venv", create = true }
 KUBECONFIG = "{{config_root}}/kubeconfig"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 
 [tools]
-"python" = "3.15.3"
 "aqua:cilium/cilium-cli" = "0.20.3"
 "aqua:cli/cli" = "2.104.0"
 "aqua:cloudflare/cloudflared" = "2026.10.3"
@@ -20,5 +18,5 @@ TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 "aqua:mikefarah/yq" = "4.55.1"
 "aqua:siderolabs/talos" = "1.14.7"
 "aqua:yannh/kubeconform" = "0.8.0"
-"aqua:derailed/k9s" = "latest"
+"aqua:derailed/k9s" = "0.50.18"
 "github:postfinance/topf" = "0.6.2"
