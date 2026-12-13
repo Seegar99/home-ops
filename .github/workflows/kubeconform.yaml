@@ -17,6 +17,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Setup kubeconform
+        uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
+        with:
+          version: "latest"
+
       - name: Install kubeconform
         env:
           # renovate: datasource=github-releases depName=yannh/kubeconform
