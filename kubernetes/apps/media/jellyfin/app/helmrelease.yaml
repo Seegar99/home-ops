@@ -53,11 +53,17 @@ spec:
             port: 8096
     route:
       app:
+        annotations:
+          # No public DNS record any more, so resolve through k8s-gateway (.233)
+          # to probe the same envoy-internal path LAN and VPN clients use
+          gatus.home-operations.com/endpoint: |
+            group: Internal
+            client:
+              dns-resolver: udp://192.168.1.233:53
+            alerts:
+              - type: discord
         hostnames: ["jellyfin.${SECRET_DOMAIN}"]
         parentRefs:
-          - name: envoy-external
-            namespace: network
-            sectionName: https
           - name: envoy-internal
             namespace: network
             sectionName: https
