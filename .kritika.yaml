@@ -8,6 +8,11 @@ comments:
   summary: .kritika/summary.md.tmpl
   finding: .kritika/finding.md.tmpl
 
+# A second pass scores each review from 0 to 5 and rates its risk. It is only
+# advice: it does not block or approve anything.
+confidence:
+  model: anthropic/claude-sonnet-5-6
+
 context:
   - path: README.md
     description: Cluster overview, including components, network addresses and what is public
