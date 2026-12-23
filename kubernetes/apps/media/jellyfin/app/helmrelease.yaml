@@ -11,7 +11,8 @@ spec:
   values:
     controllers:
       jellyfin:
-        strategy: RollingUpdate
+        # SQLite on a single volume: stop the old pod before starting the new one
+        strategy: Recreate
         initContainers:
           init-permissions:
             image:
