@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
 # Read from main, so changes here apply to pull requests after they merge.
-# Models and spending limits are in kubernetes/apps/kritika.
+# Review models and spending limits are in kubernetes/apps/kritika.
 ignore: ["LICENSE", ".vscode/**"]
 
 comments:
@@ -11,7 +11,8 @@ comments:
 # A second pass scores each review from 0 to 5 and rates its risk. It is only
 # advice: it does not block or approve anything.
 confidence:
-  model: anthropic/claude-sonnet-5-6
+  model: anthropic/claude-haiku-5-5
+  effort: low
 
 context:
   - path: README.md
