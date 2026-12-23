@@ -152,11 +152,17 @@ spec:
 
     route:
       app:
+        annotations:
+          # LAN/VPN only: no public DNS record, so resolve through k8s-gateway
+          # (.233) to probe the same envoy-internal path clients use
+          gatus.home-operations.com/endpoint: |
+            group: Internal
+            client:
+              dns-resolver: udp://192.168.1.233:53
+            alerts:
+              - type: discord
         hostnames: ["photos.${SECRET_DOMAIN}"]
         parentRefs:
-          - name: envoy-external
-            namespace: network
-            sectionName: https
           - name: envoy-internal
             namespace: network
             sectionName: https
