@@ -16,8 +16,8 @@ spec:
         initContainers:
           init-permissions:
             image:
-              repository: busybox
-              tag: latest
+              repository: docker.io/library/busybox
+              tag: 1.38.0
             command: ["sh", "-c", "chown -R 1000:1000 /config"]
             securityContext:
               runAsNonRoot: false
@@ -25,8 +25,8 @@ spec:
         containers:
           app:
             image:
-              repository: jellyfin/jellyfin
-              tag: latest
+              repository: docker.io/jellyfin/jellyfin
+              tag: "12.4"
             env:
               JELLYFIN_PublishedServerUrl: https://jellyfin.${SECRET_DOMAIN}
             ports:
