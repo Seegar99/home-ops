@@ -108,3 +108,103 @@ spec:
       ports:
         - protocol: TCP
           port: 3003
+---
+# Immich is the only app here that parses untrusted uploads. If it is ever
+# compromised, these keep it off the LAN, the rest of the cluster and the
+# internet. The NFS library is mounted by the node, so it is not affected.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-server-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: immich-server
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: immich-postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: immich-redis
+      ports:
+        - protocol: TCP
+          port: 6379
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: immich-machine-learning
+      ports:
+        - protocol: TCP
+          port: 3003
+---
+# Machine learning downloads its models from the internet, but never needs the LAN
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-ml-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: immich-machine-learning
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+---
+# Postgres and Redis only answer connections; they never open any
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-data-deny-egress
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/controller
+        operator: In
+        values: ["immich-postgres", "immich-redis"]
+  policyTypes:
+    - Egress
+  egress: []
