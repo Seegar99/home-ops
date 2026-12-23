@@ -62,11 +62,12 @@ spec:
     httpRoute:
       enabled: true
       annotations:
-        # LAN/VPN only: resolve through k8s-gateway (.233), as clients do
+        # LAN/VPN only: resolve through UniFi (.1), as clients do. k8s-gateway
+        # (.233) also returns envoy-external, which serves only the webhook
         gatus.home-operations.com/endpoint: |
           group: Internal
           client:
-            dns-resolver: udp://192.168.1.233:53
+            dns-resolver: udp://192.168.1.1:53
           alerts:
             - type: discord
       hostnames: ["kritika.${SECRET_DOMAIN}"]
