@@ -3,9 +3,6 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: kritika-postgres
-  labels:
-    # Prometheus only picks up PodMonitors that carry this label
-    release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:

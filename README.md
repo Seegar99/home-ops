@@ -35,11 +35,13 @@ The cluster runs on a **Beelink EQi12** mini-PC (Intel i5-1235U, 24GB RAM, 2TB N
 Internet ──► Cloudflare Tunnel ──► envoy-external (.232)
                                      ├── status.colinpobrien.com        ──► Gatus
                                      ├── kromgo.colinpobrien.com        ──► kromgo (README badges)
+                                     ├── kritika.colinpobrien.com       ──► Kritika (GitHub webhook only)
                                      ├── flux-webhook.colinpobrien.com  ──► Flux GitHub receiver
                                      └── echo.colinpobrien.com          ──► Echo
 
 LAN / WireGuard VPN ──► UniFi DNS ──► envoy-internal (.231)
                                      ├── jellyfin.colinpobrien.com      ──► Jellyfin
+                                     ├── kritika.colinpobrien.com       ──► Kritika (dashboard)
                                      └── photos.colinpobrien.com        ──► Immich
 ```
 
@@ -96,6 +98,7 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 | App | Description |
 |---|---|
 | [Immich](https://immich.app/) | Photo and video backup, LAN/VPN only 📷 |
+| [Kritika](https://github.com/home-operations/kritika) | AI pull request reviewer, dashboard LAN/VPN only 🐦 |
 | [Jellyfin](https://jellyfin.org/) | Media server, LAN/VPN only 🎬 |
 
 ### 🔧 System
@@ -117,7 +120,7 @@ kubernetes/
 │   ├── default/            #   echo
 │   ├── flux-system/        #   Flux operator and instance
 │   ├── kube-system/        #   Core services (cilium, coredns, storage)
-│   ├── kritika/            #   AI pull request reviewer (database so far)
+│   ├── kritika/            #   AI pull request reviewer
 │   ├── media/              #   Immich and Jellyfin
 │   ├── monitoring/         #   Observability stack, Gatus, kromgo
 │   └── network/            #   Ingress and DNS

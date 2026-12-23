@@ -1,0 +1,87 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kritika
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: kritika
+  interval: 1h
+  values:
+    deploymentAnnotations:
+      secret.reloader.stakater.com/reload: kritika-credentials,kritika-postgres-credentials,kritika-postgres-app
+    config:
+      webUrl: https://kritika.${SECRET_DOMAIN}
+      auth:
+        admin:
+          password: {env: ADMIN_PASSWORD}
+      apps:
+        github:
+          accounts: [Seegar99]
+          clientId: Iv23li0NgC9UdWZZA9oA
+          privateKey: {env: GITHUB_APP_PRIVATE_KEY}
+          webhookSecret: {env: GITHUB_APP_WEBHOOK_SECRET}
+      providers:
+        anthropic:
+          type: anthropic
+          apiKey: {env: ANTHROPIC_API_KEY}
+          # Dollars per million tokens, so the dashboard can show costs
+          # https://platform.claude.com/docs/en/about-claude/pricing
+          pricing:
+            claude-sonnet-5-6: {input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5}
+      review:
+        model: anthropic/claude-sonnet-5-6
+      # Spending guards, on top of the workspace limit in the Claude Console
+      limits: {reviewsPerDay: 25, tokensPerMonth: 40000000}
+      agent: {steps: 30, tokens: 1000000, parts: 2}
+      trigger:
+        limit: 5 # automatic reviews per pull request
+        settle: 90s # a burst of pushes gets one review
+        exclude:
+          - {name: forks, expr: pr.fork}
+          - {name: drafts, expr: pr.draft}
+      comments:
+        # This repo is public and the dashboard is not, so don't link to it
+        dashboard: false
+      egress:
+        allow: ["raw.githubusercontent.com"]
+    envFrom:
+      - secretRef: {name: kritika-credentials}
+    database:
+      owner: {existingSecret: kritika-postgres-credentials}
+      app: {existingSecret: kritika-postgres-app}
+    runner:
+      podTemplate:
+        spec:
+          # Review jobs run commands chosen by the model, so sandbox them
+          runtimeClassName: gvisor
+          resources:
+            requests: {cpu: 10m, memory: 128Mi}
+            limits: {memory: 1Gi}
+    httpRoute:
+      enabled: true
+      annotations:
+        # LAN/VPN only: resolve through k8s-gateway (.233), as clients do
+        gatus.home-operations.com/endpoint: |
+          group: Internal
+          client:
+            dns-resolver: udp://192.168.1.233:53
+          alerts:
+            - type: discord
+      hostnames: ["kritika.${SECRET_DOMAIN}"]
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+          sectionName: https
+    networkPolicy:
+      postgres:
+        podSelector:
+          cnpg.io/cluster: kritika-postgres
+    monitoring:
+      serviceMonitor:
+        enabled: true
+      prometheusRule:
+        enabled: true
+        labels:
+          release: kube-prometheus-stack
