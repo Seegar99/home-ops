@@ -63,13 +63,16 @@ spec:
                 memory: 4Gi
 
       immich-postgres:
-        strategy: RollingUpdate
+        # Two Postgres processes must never share one data directory
+        strategy: Recreate
         pod:
           annotations:
             secret.reloader.stakater.com/reload: immich-postgres-secret
           securityContext:
-            runAsNonRoot: false
-            runAsUser: 0
+            # postgres user in the image; already owns the data directory
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
             fsGroup: 999
         containers:
           app:
@@ -89,8 +92,8 @@ spec:
               - name: tcp-postgres
                 containerPort: 5432
             securityContext:
-              runAsNonRoot: false
-              allowPrivilegeEscalation: true
+              allowPrivilegeEscalation: false
+              capabilities: {drop: ["ALL"]}
             resources:
               requests:
                 cpu: 50m
