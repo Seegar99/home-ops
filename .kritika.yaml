@@ -1,0 +1,87 @@
+---
+# yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+# Read from main, so changes here apply to pull requests after they merge.
+# Models and spending limits are in kubernetes/apps/kritika.
+ignore: ["LICENSE", ".vscode/**"]
+
+comments:
+  summary: .kritika/summary.md.tmpl
+  finding: .kritika/finding.md.tmpl
+
+context:
+  - path: README.md
+    description: Cluster overview, including components, network addresses and what is public
+
+rules:
+  - id: leave-it-to-ci
+    rule: >-
+      CI already checks YAML style, Kubernetes schemas and Flux rendering. Do not report formatting, naming
+      preferences or anything those checks would catch. Report only what could break the cluster, expose
+      something, lose data or surprise the owner. No findings is a good result.
+
+  - id: no-plaintext-secrets
+    rule: >-
+      This repository is public. Passwords, tokens, private keys and webhook URLs may only appear encrypted, as
+      ENC[...] values in a *.sops.yaml file. Report any that are readable as P0. Name the file and key, but never
+      repeat the value in a comment. A Secret reference or an environment variable name is not a secret.
+
+  - id: public-exposure
+    paths: ["kubernetes/**"]
+    rule: >-
+      Routes on the envoy-external gateway are reachable from the internet. Routes on envoy-internal are LAN and VPN
+      only. The only intended public hostnames are status, kromgo, flux-webhook, echo and, for POST /hooks/github
+      alone, kritika. Immich, Jellyfin and the Kritika dashboard must stay internal. Report any other route added to
+      envoy-external, a public route that gains paths, or a new LoadBalancer, NodePort or Cloudflare Tunnel ingress.
+      Also report a removed or loosened NetworkPolicy.
+
+  - id: dependency-updates
+    when:
+      - name: bot updates
+        expr: pr.bot
+    rule: >-
+      Read the release notes for every version between the old and new one, not just the newest. Report a breaking
+      change, removed value or required manual step only if it affects how this repository uses the dependency, and
+      name the file and setting it affects. If the notes cannot be found, say so in the summary instead of guessing.
+      In the summary, say in plain words whether it looks safe to merge and what to check afterwards.
+
+  - id: data-loss
+    paths: ["kubernetes/**"]
+    rule: >-
+      Volumes are local-path directories on one disk, and Flux prunes what is removed from Git. Report a change that
+      could delete or orphan data, such as removing, renaming or moving a PersistentVolumeClaim, database, stateful
+      HelmRelease or Flux Kustomization, or removing a prune: disabled annotation. Also report database major
+      version upgrades that need a dump, a migration or an extension update.
+
+  - id: single-node
+    paths: ["kubernetes/**"]
+    rule: >-
+      The cluster is one node that is both control plane and worker, with 24GB of memory. Report settings that need
+      more nodes to schedule, such as required anti-affinity, and PodDisruptionBudgets that would block a node drain.
+      Report rolling updates or extra replicas for apps that cannot share their data directory. Do not suggest high
+      availability, more replicas or more nodes.
+
+  - id: flux-wiring
+    paths: ["kubernetes/**"]
+    rule: >-
+      A new app must be listed in its namespace's kustomization.yaml, and its files in its own kustomization.yaml, or
+      Flux ignores them. Variables such as ${SECRET_DOMAIN} need substituteFrom cluster-secrets in the app's ks.yaml.
+      dependsOn must name Flux Kustomizations that exist.
+
+  - id: node-and-network
+    paths:
+      - "talos/**"
+      - "bootstrap/**"
+      - "kubernetes/apps/kube-system/cilium/**"
+      - "kubernetes/apps/kube-system/coredns/**"
+      - "kubernetes/apps/network/**"
+    rule: >-
+      A mistake here can take the whole cluster offline, with no second node to fall back on. Say in the summary what
+      would be interrupted and whether the node must reboot. Merging does not apply Talos changes, so name the mise
+      task that must be run. Report a Kubernetes version that the Talos version in talos/topf.yaml does not support.
+
+  - id: workflow-safety
+    paths: [".github/workflows/**"]
+    rule: >-
+      Pin third-party actions to a full commit SHA with the version in a comment. Keep permissions as narrow as the
+      job needs. Report pull_request_target with a checkout of the pull request's code, and untrusted text such as a
+      pull request title used directly in a run script.
