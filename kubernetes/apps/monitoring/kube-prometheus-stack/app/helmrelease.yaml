@@ -39,6 +39,9 @@ spec:
                 requests:
                   storage: 1Gi
     grafana:
+      # SQLite on a single volume: stop the old pod before starting the new one
+      deploymentStrategy:
+        type: Recreate
       initChownData:
         enabled: false
       securityContext:

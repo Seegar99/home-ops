@@ -18,6 +18,9 @@ spec:
       valuesKey: DISCORD_WEBHOOK_URL
       targetPath: config.alerting.discord.webhook-url
   values:
+    # SQLite on a single volume: stop the old pod before starting the new one
+    deployment:
+      strategy: Recreate
     # gatus-sidecar writes endpoints for every HTTPRoute into a shared emptyDir
     # (not /gatus: that path is the gatus binary inside the image).
     # Gatus loads every *.yaml in GATUS_CONFIG_PATH, so the chart's config.yaml
