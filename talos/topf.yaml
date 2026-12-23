@@ -10,8 +10,8 @@ talosVersion: v1.14.8
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.37.4
 
-# i915 + intel-ucode (https://factory.talos.dev)
-schematicId: 4b3cd373a192c8469e859b7a0cfbed3ecc3577c4a2d346a37b0aeff9cd17cdb0
+# gvisor + i915 + intel-ucode (https://factory.talos.dev)
+schematicId: ec8461454115915cd4831b393c8681ca930c0d39185df46d4d4c50866b6101a3
 
 patchesDir: ./patches
 # SOPS-encrypted secrets bundle (same format as `talosctl gen secrets`)
