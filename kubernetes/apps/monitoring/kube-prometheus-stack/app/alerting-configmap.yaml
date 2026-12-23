@@ -15,7 +15,7 @@ data:
           - uid: discord-receiver
             type: discord
             settings:
-              url: $discord-webhook-url
+              url: $DISCORD_WEBHOOK_URL
               use_discord_username: true
   policies.yaml: |
     apiVersion: 1
@@ -46,7 +46,8 @@ data:
                   to: 0
                 datasourceUid: prometheus
                 model:
-                  expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"}) * 100
+                  # Talos keeps all writable data on /var; it has no "/" filesystem metric
+                  expr: (1 - node_filesystem_avail_bytes{mountpoint="/var"} / node_filesystem_size_bytes{mountpoint="/var"}) * 100
                   instant: true
               - refId: B
                 relativeTimeRange:
@@ -83,7 +84,7 @@ data:
                   to: 0
                 datasourceUid: prometheus
                 model:
-                  expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+                  expr: increase(kube_pod_container_status_restarts_total[15m])
                   instant: true
               - refId: B
                 datasourceUid: __expr__
@@ -100,7 +101,7 @@ data:
                     - evaluator:
                         type: gt
                         params:
-                          - 0
+                          - 3
             for: 5m
             annotations:
               summary: "Pod {{ index $labels \"namespace\" }}/{{ index $labels \"pod\" }} is crash looping"
@@ -142,7 +143,7 @@ data:
               severity: warning
 
           - uid: helmrelease-not-ready
-            title: HelmRelease Not Ready
+            title: Flux Resource Not Ready
             condition: C
             data:
               - refId: A
@@ -151,7 +152,10 @@ data:
                   to: 0
                 datasourceUid: prometheus
                 model:
-                  expr: gotk_reconcile_condition{type="Ready",status="False",kind="HelmRelease"} == 1
+                  # 1 when not ready, 0 otherwise, so healthy resources never show as "no data"
+                  expr: >-
+                    sum by (exported_namespace, kind, name) (flux_resource_info{kind=~"HelmRelease|Kustomization",ready="False"})
+                    or 0 * sum by (exported_namespace, kind, name) (flux_resource_info{kind=~"HelmRelease|Kustomization"})
                   instant: true
               - refId: B
                 datasourceUid: __expr__
@@ -171,7 +175,7 @@ data:
                           - 0
             for: 10m
             annotations:
-              summary: "HelmRelease {{ index $labels \"name\" }} in {{ index $labels \"namespace\" }} is not ready"
+              summary: "{{ index $labels \"kind\" }} {{ index $labels \"name\" }} in {{ index $labels \"exported_namespace\" }} is not ready"
             labels:
               severity: warning
 
@@ -185,7 +189,7 @@ data:
                   to: 0
                 datasourceUid: prometheus
                 model:
-                  expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+                  expr: kube_node_status_condition{condition="Ready",status="true"}
                   instant: true
               - refId: B
                 datasourceUid: __expr__
@@ -200,9 +204,9 @@ data:
                   expression: B
                   conditions:
                     - evaluator:
-                        type: gt
+                        type: lt
                         params:
-                          - 0
+                          - 1
             for: 5m
             annotations:
               summary: "Node {{ index $labels \"node\" }} is not ready"

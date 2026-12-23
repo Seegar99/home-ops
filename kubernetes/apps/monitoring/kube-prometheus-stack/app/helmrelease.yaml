@@ -30,8 +30,24 @@ spec:
           limits:
             memory: 4Gi
     alertmanager:
+      config:
+        route:
+          receiver: discord
+          group_by: ["alertname", "namespace"]
+          routes:
+            - receiver: "null"
+              matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
+            - receiver: "null"
+              matchers: ['severity = "info"']
+        receivers:
+          - name: "null"
+          - name: discord
+            discord_configs:
+              - webhook_url_file: /etc/alertmanager/secrets/grafana-discord-webhook/DISCORD_WEBHOOK_URL
+                send_resolved: true
       alertmanagerSpec:
         replicas: 1
+        secrets: ["grafana-discord-webhook"]
         storage:
           volumeClaimTemplate:
             spec:
@@ -39,6 +55,8 @@ spec:
                 requests:
                   storage: 1Gi
     grafana:
+      podAnnotations:
+        secret.reloader.stakater.com/reload: grafana-discord-webhook
       initChownData:
         enabled: false
       securityContext:
