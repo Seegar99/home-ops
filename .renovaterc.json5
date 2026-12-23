@@ -144,6 +144,12 @@
       allowedVersions: "/^v1\\.(3[3-7])\\./",
     },
     {
+      description: "Postgres majors need a matching vchord image, so upgrade those by hand",
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
       description: "Core infra: one minor version per PR so upgrades go step by step",
       matchPackageNames: [
         "siderolabs/talos",
@@ -189,6 +195,15 @@
         "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
       ],
       datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
+    },
+    {
+      customType: "regex",
+      description: "Process CloudNativePG Postgres and extension images",
+      managerFilePatterns: ["/(^|/)kubernetes/.+/cluster\\.ya?ml$/"],
+      matchStrings: [
+        "(?:imageName|reference): (?<depName>[^\\s:]+):(?<currentValue>\\S+)",
+      ],
+      datasourceTemplate: "docker",
     },
     {
       customType: "regex",

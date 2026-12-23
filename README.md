@@ -102,6 +102,7 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 
 | Component | Description |
 |---|---|
+| [CloudNativePG](https://cloudnative-pg.io/) | PostgreSQL operator |
 | [Reloader](https://github.com/stakater/Reloader) | Auto-restart on config/secret changes |
 | [local-path-provisioner](https://github.com/rancher/local-path-provisioner) | NVMe-backed PersistentVolumes |
 | [metrics-server](https://github.com/kubernetes-sigs/metrics-server) | Resource metrics for HPA and kubectl top |
@@ -112,9 +113,11 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 kubernetes/
 ├── apps/                   # Application manifests, one folder per namespace
 │   ├── cert-manager/       #   TLS certificate management
+│   ├── cnpg-system/        #   PostgreSQL operator
 │   ├── default/            #   echo
 │   ├── flux-system/        #   Flux operator and instance
 │   ├── kube-system/        #   Core services (cilium, coredns, storage)
+│   ├── kritika/            #   AI pull request reviewer (database so far)
 │   ├── media/              #   Immich and Jellyfin
 │   ├── monitoring/         #   Observability stack, Gatus, kromgo
 │   └── network/            #   Ingress and DNS
