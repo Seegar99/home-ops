@@ -33,7 +33,6 @@ The cluster runs on a **Beelink EQi12** mini-PC (Intel i5-1235U, 24GB RAM, 2TB N
 
 ```
 Internet ──► Cloudflare Tunnel ──► envoy-external (.232)
-                                     ├── photos.colinpobrien.com        ──► Immich
                                      ├── status.colinpobrien.com        ──► Gatus
                                      ├── kromgo.colinpobrien.com        ──► kromgo (README badges)
                                      ├── flux-webhook.colinpobrien.com  ──► Flux GitHub receiver
@@ -44,7 +43,7 @@ LAN / WireGuard VPN ──► UniFi DNS ──► envoy-internal (.231)
                                      └── photos.colinpobrien.com        ──► Immich
 ```
 
-All external traffic flows through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) — no ports are opened on the home network. [Envoy Gateway](https://gateway.envoyproxy.io/) handles routing via the Kubernetes Gateway API. Public DNS records are created in Cloudflare by external-dns; local records for internal routes are created on the UniFi gateway by a second external-dns instance. Jellyfin is LAN/VPN-only, and Grafana is reached with `kubectl port-forward`.
+All external traffic flows through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) — no ports are opened on the home network. [Envoy Gateway](https://gateway.envoyproxy.io/) handles routing via the Kubernetes Gateway API. Public DNS records are created in Cloudflare by external-dns; local records for internal routes are created on the UniFi gateway by a second external-dns instance. Immich and Jellyfin are LAN/VPN-only, and Grafana is reached with `kubectl port-forward`.
 
 ## 🖥️ Hardware
 
@@ -96,7 +95,7 @@ All external traffic flows through a [Cloudflare Tunnel](https://developers.clou
 
 | App | Description |
 |---|---|
-| [Immich](https://immich.app/) | Photo and video backup ([photos.colinpobrien.com](https://photos.colinpobrien.com)) 📷 |
+| [Immich](https://immich.app/) | Photo and video backup, LAN/VPN only 📷 |
 | [Jellyfin](https://jellyfin.org/) | Media server, LAN/VPN only 🎬 |
 
 ### 🔧 System
