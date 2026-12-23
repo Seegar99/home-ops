@@ -1,0 +1,15 @@
+---
+# Kritika's everyday login. It owns nothing; the owner role only runs migrations.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kritika-app
+spec:
+  cluster:
+    name: kritika-postgres
+  name: kritika_app
+  login: true
+  password:
+    mode: secret
+    secret: kritika-postgres-app
+  databaseRoleReclaimPolicy: retain

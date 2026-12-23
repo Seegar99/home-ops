@@ -1,0 +1,39 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: kritika-postgres
+  annotations:
+    # Removing this file must not delete the database
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  # One node, so a second copy would add no protection
+  instances: 1
+  enablePDB: false
+  # The major version (19) must match the end of the vchord tag below
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+  enableSuperuserAccess: false
+  postgresql:
+    extensions:
+      # VectorChord, mounted into the Postgres image as a read-only volume.
+      # On updates, merge this tag first, then change the version in database.yaml.
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
+    shared_preload_libraries:
+      - vchord
+  bootstrap:
+    initdb:
+      database: kritika
+      owner: kritika
+      secret:
+        name: kritika-postgres-credentials
+  storage:
+    size: 10Gi
+    storageClass: local-path
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
