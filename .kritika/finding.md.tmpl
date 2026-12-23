@@ -1,0 +1,30 @@
+{{/* Kritika's built-in inline comment template (0.0.136) with a chickadee theme.
+If this fails to render, Kritika falls back to its own. */ -}}
+{{ .Severity.Badge .BadgeURL }} **{{ .Title }}**{{ if .Category }} · {{ .Category }}{{ end }}{{ with .AgentNames }} · {{ . }}{{ end }}
+
+🐦 _{{ if eq .Severity.Label "P0" }}Chick-a-dee-dee-dee-dee-dee!{{ else if eq .Severity.Label "P1" }}Chick-a-dee-dee-dee!{{ else }}Chick-a-dee!{{ end }}_
+
+{{ .Explanation }}
+{{ if .Quote }}
+{{ .BlockQuote }}
+{{ end -}}
+{{ if .SuggestedFix }}
+**Suggested fix**
+
+{{ .SuggestedFix }}
+{{ end -}}
+{{ if .Replacement }}
+```suggestion
+{{ .Replacement }}
+```
+{{ end -}}
+{{ if .AgentPrompt }}
+<details>
+<summary>Prompt for a coding agent</summary>
+
+{{ .AgentPromptFence }}
+{{ .AgentPrompt }}
+{{ .AgentPromptFence }}
+
+</details>
+{{ end -}}

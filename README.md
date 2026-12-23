@@ -129,6 +129,7 @@ kubernetes/
 bootstrap/                  # Helmfile used to bootstrap the cluster
 talos/                      # Talos config (topf.yaml) and machine config patches
 .mise/tasks/                # mise tasks (mise run talos:apply, reconcile, …)
+.kritika.yaml               # AI review rules (comment templates in .kritika/)
 ```
 
 ## 🔌 Networking
